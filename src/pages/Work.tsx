@@ -1,44 +1,15 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowUpRight, Trophy } from '@phosphor-icons/react'
+import { ArrowUpRight, Smiley, Trophy } from '@phosphor-icons/react'
 import PageHeader from '../components/PageHeader'
 import GlareHover from '../components/ui/GlareHover'
 import { projects, type Project } from '../content'
-import { useThemeName } from '../useThemeName'
 
-const Topography = lazy(() => import('../components/ui/Topography'))
 const ease = [0.16, 1, 0.3, 1] as const
 
 function Visual({ p }: { p: Project }) {
   const [shot, setShot] = useState(0)
-  const theme = useThemeName()
   useEffect(() => setShot(0), [p.id])
-
-  // Terralyt: the screenshot floats over a live contour landscape (React Bits Topography).
-  if (p.id === 'terralyt') {
-    return (
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] border border-line bg-bg-2 md:aspect-[16/11]">
-        <Suspense fallback={null}>
-          <Topography
-            color={theme === 'dark' ? '#ff6a2b' : '#d9480f'}
-            lightMode={theme === 'light'}
-            lineCount={28}
-            elevation={1.1}
-            glow={0.55}
-            speed={0.18}
-            tilt={34}
-            markers="plus"
-            hoverEffect="lift"
-            clickEffect="pulse"
-            className="absolute inset-0"
-          />
-        </Suspense>
-        <div className="pointer-events-none absolute inset-x-[10%] top-[10%] overflow-hidden rounded-2xl border border-white/15 shadow-[0_40px_80px_-20px_rgb(0_0_0/0.75)] [transform:perspective(1400px)_rotateX(14deg)] md:inset-x-[20%]">
-          <img src={p.gallery[0].src} alt={p.gallery[0].alt} className="aspect-[16/10] w-full object-cover" />
-        </div>
-      </div>
-    )
-  }
 
   if (!p.gallery.length) {
     return (
@@ -70,14 +41,14 @@ function Visual({ p }: { p: Project }) {
         </AnimatePresence>
       </GlareHover>
       {p.gallery.length > 1 && (
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {p.gallery.map((g, i) => (
             <button
               key={g.src}
               onClick={() => setShot(i)}
               aria-label={`Show ${g.alt}`}
               aria-pressed={i === shot}
-              className={`relative h-16 w-24 overflow-hidden rounded-[10px] border transition-all md:h-20 md:w-32 ${i === shot ? 'border-accent ring-2 ring-accent/40' : 'border-line opacity-60 hover:opacity-100'}`}
+              className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-[12px] border transition-all md:h-20 md:w-32 ${i === shot ? 'border-accent ring-2 ring-accent/40' : 'border-line opacity-60 hover:opacity-100'}`}
             >
               <img src={g.src} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
             </button>
@@ -163,6 +134,10 @@ export default function Work() {
               </div>
               <h2 className="display mt-5 text-[clamp(2.6rem,5.4vw,5rem)] font-semibold leading-[0.92]">{p.name}</h2>
               <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-fg/85">{p.summary}</p>
+              <p className="mt-4 inline-flex max-w-[62ch] items-start gap-2 rounded-2xl border border-dashed border-line-strong px-4 py-2.5 text-[14.5px] text-muted">
+                <Smiley size={18} weight="duotone" className="mt-0.5 shrink-0 text-accent" />
+                <span><span className="font-medium text-fg">Fun fact:</span> {p.funFact}</span>
+              </p>
 
               <div className="mt-8"><Visual p={p} /></div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { House, Path, SquaresFour, Stack, User, Moon, Sun, EnvelopeSimple } from '@phosphor-icons/react'
 import { profile } from '../content'
 import { scrollToBottom } from '../scroll'
@@ -13,14 +13,37 @@ export const tabs = [
   { to: '/about', label: 'About', icon: User },
 ]
 
+function applyTheme(t: string) {
+  document.documentElement.dataset.theme = t
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0c0d0f' : '#f3f3f0')
+  try { localStorage.setItem('theme', t) } catch { /* private mode */ }
+}
+
+/*
+  Day/night switch: the new theme spreads out from the button as an expanding circle
+  (View Transitions API). Falls back to an instant switch where unsupported or with reduced motion.
+*/
 function useTheme() {
   const [theme, setTheme] = useState<string>(() => document.documentElement.dataset.theme || 'dark')
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0c0d0f' : '#f3f3f0')
-    try { localStorage.setItem('theme', theme) } catch { /* private mode */ }
-  }, [theme])
-  return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))] as const
+  const toggle = (e: React.MouseEvent) => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
+    if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      applyTheme(next); setTheme(next); return
+    }
+    const x = e.clientX || innerWidth - 60
+    const y = e.clientY || 40
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+    const t = doc.startViewTransition(() => { applyTheme(next); setTheme(next) })
+    t.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 1100, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', pseudoElement: '::view-transition-new(root)' },
+      )
+    })
+  }
+  useEffect(() => { applyTheme(theme) }, [theme])
+  return [theme, toggle] as const
 }
 
 export default function Nav() {
@@ -60,7 +83,18 @@ export default function Nav() {
               className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-fg/5 hover:text-fg"
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             >
-              {theme === 'dark' ? <Sun size={18} weight="bold" /> : <Moon size={18} weight="bold" />}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ rotate: -120, scale: 0.4, opacity: 0 }}
+                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                  exit={{ rotate: 120, scale: 0.4, opacity: 0 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                  className="grid place-items-center"
+                >
+                  {theme === 'dark' ? <Sun size={18} weight="bold" /> : <Moon size={18} weight="bold" />}
+                </motion.span>
+              </AnimatePresence>
             </button>
             <button
               onClick={scrollToBottom}

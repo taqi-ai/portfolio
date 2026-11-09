@@ -3,7 +3,7 @@ import { ArrowsClockwise } from '@phosphor-icons/react'
 import PageHeader from '../components/PageHeader'
 import Manifesto from '../components/Manifesto'
 import TiltedCard from '../components/ui/TiltedCard'
-import { profile } from '../content'
+import { funFacts, profile } from '../content'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -80,6 +80,22 @@ export default function About() {
               </div>
             ))}
           </dl>
+
+          <h2 className="display mt-14 text-2xl font-semibold">Quick facts, slightly unserious</h2>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+            {funFacts.map((f, i) => (
+              <motion.li
+                key={f}
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: i * 0.07, ease }}
+                className="rounded-[22px] border border-line bg-bg-2 p-5 text-[15px] leading-relaxed text-fg/85"
+              >
+                {f}
+              </motion.li>
+            ))}
+          </ul>
 
         </div>
       </section>

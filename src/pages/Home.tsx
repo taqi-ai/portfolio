@@ -5,6 +5,7 @@ import { siPython, siPytorch, siReact, siThreedotjs, siFastapi, siDocker, type S
 import Hero from '../components/Hero'
 import Proof from '../components/Proof'
 import SpotlightCard from '../components/ui/SpotlightCard'
+import { useThemeName } from '../useThemeName'
 import { milestones, projects } from '../content'
 
 const ease = [0.16, 1, 0.3, 1] as const
@@ -29,6 +30,7 @@ function Go({ label }: { label: string }) {
 const logos: SimpleIcon[] = [siPython, siPytorch, siReact, siThreedotjs, siFastapi, siDocker]
 
 export default function Home() {
+  const theme = useThemeName() === 'light' ? 'light' : 'dark'
   return (
     <>
       <Hero />
@@ -42,7 +44,7 @@ export default function Home() {
         <div className="mt-12 grid gap-3 md:grid-cols-12 md:grid-rows-[minmax(300px,auto)_minmax(260px,auto)]">
           <motion.div {...reveal(0)} className="md:col-span-7">
             <Link to="/journey" className="group block h-full">
-              <SpotlightCard spotlightColor={spot} className="flex h-full flex-col justify-between gap-8 rounded-[22px] border border-line bg-surface p-7 md:p-9">
+              <SpotlightCard theme={theme} spotlightColor={spot} className="flex h-full flex-col justify-between gap-8 rounded-[22px] border border-line bg-surface p-7 md:p-9">
                 <div>
                   <p className="font-mono text-xs text-muted">Journey</p>
                   <p className="display mt-4 text-[clamp(4rem,9vw,8rem)] font-semibold leading-[0.85] tracking-[-0.05em] text-accent">AIR 3</p>
@@ -62,8 +64,8 @@ export default function Home() {
 
           <motion.div {...reveal(1)} className="md:col-span-5 md:row-span-2">
             <Link to="/work" className="group block h-full">
-              <SpotlightCard spotlightColor={spot} className="flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface">
-                <div className="relative min-h-[240px] flex-1 overflow-hidden">
+              <SpotlightCard theme={theme} spotlightColor={spot} className="flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface">
+                <div className="relative m-3 mb-0 min-h-[240px] flex-1 overflow-hidden rounded-[16px] border border-line">
                   <img src="/img/ascora-dashboard.webp" alt="Ascora dashboard" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-left-top transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]" />
                 </div>
                 <div className="flex items-end justify-between gap-4 border-t border-line p-7">
@@ -79,7 +81,7 @@ export default function Home() {
 
           <motion.div {...reveal(2)} className="md:col-span-4">
             <Link to="/stack" className="group block h-full">
-              <SpotlightCard spotlightColor={spot} className="flex h-full flex-col justify-between gap-8 rounded-[22px] border border-line bg-[radial-gradient(120%_90%_at_100%_0%,var(--accent-soft),transparent_60%),var(--bg-2)] p-7">
+              <SpotlightCard theme={theme} spotlightColor={spot} className="flex h-full flex-col justify-between gap-8 rounded-[22px] border border-line bg-[radial-gradient(120%_90%_at_100%_0%,var(--accent-soft),transparent_60%),var(--bg-2)] p-7">
                 <div className="grid grid-cols-3 gap-3 text-muted">
                   {logos.map((l) => (
                     <span key={l.slug} className="grid aspect-square place-items-center rounded-2xl border border-line bg-bg/40 transition-colors group-hover:text-fg">
@@ -100,7 +102,7 @@ export default function Home() {
 
           <motion.div {...reveal(3)} className="md:col-span-3">
             <Link to="/about" className="group block h-full">
-              <SpotlightCard spotlightColor={spot} className="relative h-full min-h-[300px] overflow-hidden rounded-[22px] border border-line bg-surface">
+              <SpotlightCard theme={theme} spotlightColor={spot} className="relative h-full min-h-[300px] overflow-hidden rounded-[22px] border border-line bg-surface">
                 <img src="/img/about-finale.webp" alt="Taqi at the HacXLerate Grand Finale" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[60%_20%] transition-transform duration-700 ease-out-expo group-hover:scale-[1.05]" />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6 pt-20 text-white">
                   <p className="font-mono text-xs text-white/70">About</p>

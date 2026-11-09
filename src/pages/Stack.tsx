@@ -6,8 +6,10 @@ import {
   siRedis, siPandas, siDocker, siGithubactions, siVercel, siGit, siPytest, siCplusplus, siClaude, siNumpy,
   type SimpleIcon,
 } from 'simple-icons'
+import { Cloud } from '@phosphor-icons/react'
 import PageHeader from '../components/PageHeader'
 import SpotlightCard from '../components/ui/SpotlightCard'
+import { useThemeName } from '../useThemeName'
 import { skillGroups } from '../content'
 
 const icons: Record<string, SimpleIcon> = {
@@ -22,12 +24,14 @@ const marquee: SimpleIcon[] = [siPython, siPytorch, siUltralytics, siOpencv, siN
 
 const ease = [0.16, 1, 0.3, 1] as const
 
-function Glyph({ icon, className = 'size-7' }: { icon?: SimpleIcon; className?: string }) {
+function Glyph({ icon, className = 'size-7', name }: { icon?: SimpleIcon; className?: string; name?: string }) {
+  if (name === 'azure') return <Cloud weight="fill" className={className} aria-label="Microsoft Azure" />
   if (!icon) return <span className={`${className} grid place-items-center rounded-lg bg-accent-soft font-mono text-xs font-bold text-accent`}>ML</span>
   return <svg viewBox="0 0 24 24" className={`${className} fill-current`} role="img" aria-label={icon.title}><path d={icon.path} /></svg>
 }
 
 export default function Stack() {
+  const theme = useThemeName() === 'light' ? 'light' : 'dark'
   const [index, setIndex] = useState(0)
   const reduce = useReducedMotion()
   const g = skillGroups[index]
@@ -87,8 +91,8 @@ export default function Stack() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: i * 0.04, ease }}
                 >
-                  <SpotlightCard spotlightColor="rgba(255, 106, 43, 0.2)" className="flex h-full flex-col justify-between gap-6 rounded-[22px] border border-line bg-surface p-5 md:p-6">
-                    <span className="text-fg/90"><Glyph icon={s.icon ? icons[s.icon] : undefined} className="size-8" /></span>
+                  <SpotlightCard theme={theme} spotlightColor="rgba(255, 106, 43, 0.2)" className="flex h-full flex-col justify-between gap-6 rounded-[22px] border border-line bg-surface p-5 md:p-6">
+                    <span className="text-fg/90"><Glyph icon={s.icon ? icons[s.icon] : undefined} name={s.icon} className="size-8" /></span>
                     <div>
                       <p className="text-[16px] font-semibold">{s.name}</p>
                       <p className="mt-1 text-[13px] leading-snug text-muted">Used in {s.usedIn.join(', ')}</p>

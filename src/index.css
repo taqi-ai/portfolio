@@ -75,7 +75,6 @@ html.lenis, html.lenis body { height: auto; }
 body {
   font-family: var(--font-sans);
   background: var(--bg);
-  transition: background-color 0.4s var(--ease-out-expo), color 0.4s var(--ease-out-expo);
   overflow-x: hidden;
 }
 
@@ -109,3 +108,12 @@ body {
   .marquee-track { animation: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Day/night circular reveal (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) { z-index: 2; }
+::view-transition-old(root) { z-index: 1; }

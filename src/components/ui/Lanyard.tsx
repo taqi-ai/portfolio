@@ -38,6 +38,8 @@ export interface LanyardProps {
   breeze?: number;
   interactive?: boolean;
   intro?: boolean;
+  /** Canvas only catches the pointer while it is over the card, so content underneath stays clickable. */
+  passThrough?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -887,12 +889,15 @@ const Lanyard = ({
   breeze = 0.5,
   interactive = true,
   intro = true,
+  passThrough = false,
   className = '',
   style
 }: LanyardProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<Settings | null>(null);
   const applyRef = useRef<(() => void) | null>(null);
+  const passRef = useRef(passThrough);
+  passRef.current = passThrough;
 
   settingsRef.current = {
     frontImage,
@@ -1408,6 +1413,40 @@ const Lanyard = ({
     canvas.addEventListener('lostpointercapture', onPointerUp);
     canvas.addEventListener('touchstart', onTouchStart, { passive: false });
 
+    // Pass-through: the canvas ignores the pointer unless it is over the card (or dragging it).
+    const setPass = (catching: boolean) => {
+      const v = catching ? 'auto' : 'none';
+      if (canvas.style.pointerEvents !== v) canvas.style.pointerEvents = v;
+    };
+    const onWindowMove = (event: PointerEvent) => {
+      if (!passRef.current || sim.grab) return;
+      toPointer(event);
+      const hit = !!pickCard();
+      hovering = hit;
+      setPass(hit);
+      if (event.pointerType !== 'touch') setCursor(hit ? 'grab' : '');
+    };
+    const onWindowDown = (event: PointerEvent) => {
+      if (!passRef.current || sim.grab || event.target === canvas) return;
+      toPointer(event);
+      if (!pickCard()) return;
+      setPass(true);
+      onPointerDown(event);
+    };
+    const onWindowTouch = (event: TouchEvent) => {
+      if (!passRef.current || event.touches.length !== 1 || event.target === canvas) return;
+      toPointer(event.touches[0]);
+      if (pickCard()) event.preventDefault();
+    };
+    const onWindowUp = () => {
+      if (passRef.current && !hovering) setPass(false);
+    };
+    if (passRef.current) setPass(false);
+    window.addEventListener('pointermove', onWindowMove, { passive: true });
+    window.addEventListener('pointerdown', onWindowDown, true);
+    window.addEventListener('pointerup', onWindowUp, true);
+    window.addEventListener('touchstart', onWindowTouch, { passive: false, capture: true });
+
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
@@ -1445,6 +1484,10 @@ const Lanyard = ({
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('lostpointercapture', onPointerUp);
       canvas.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('pointermove', onWindowMove);
+      window.removeEventListener('pointerdown', onWindowDown, true);
+      window.removeEventListener('pointerup', onWindowUp, true);
+      window.removeEventListener('touchstart', onWindowTouch, true);
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());

@@ -131,6 +131,7 @@ export type Project = {
   gallery: { src: string; alt: string }[]
   links: { label: string; href: string }[]
   role: string
+  funFact: string
 }
 
 export const projects: Project[] = [
@@ -154,10 +155,12 @@ export const projects: Project[] = [
     stack: ['Next.js', 'FastAPI', 'LightGBM', 'SHAP', 'Supabase', 'Azure', 'React Native'],
     gallery: [
       { src: '/img/ascora-dashboard.webp', alt: 'Ascora campus overview dashboard' },
+      { src: '/img/ascora-landing.webp', alt: 'Ascora landing page with the mobile app' },
       { src: '/img/ascora-student.webp', alt: 'Ascora student 360 view' },
       { src: '/img/hx-finale-team.webp', alt: 'Team Ascora at the HacXLerate Grand Finale' },
     ],
     links: [{ label: 'Live app', href: 'https://ascora-five.vercel.app' }],
+    funFact: 'Some evaluation rounds ran until 1 or 2 AM. Ascora stayed up, and so did we.',
   },
   {
     id: 'rideshield',
@@ -186,6 +189,7 @@ export const projects: Project[] = [
       { label: 'Live app', href: 'https://rideshield-ai.vercel.app' },
       { label: 'Code', href: 'https://github.com/taqi-ai/RideShieldAI' },
     ],
+    funFact: 'Around 700 helmet photos, annotated one box at a time. I now notice every helmet on every road.',
   },
   {
     id: 'terralyt',
@@ -206,13 +210,17 @@ export const projects: Project[] = [
     ],
     stack: ['React 19', 'Three.js', 'WebGL', 'TypeScript', 'Docker', 'Node.js'],
     gallery: [
-      { src: '/img/terralyt-live.webp', alt: 'Terralyt Lucknow live view' },
-      { src: '/img/terralyt-og.webp', alt: 'Terralyt Lucknow brand' },
+      { src: '/img/terralyt-day.webp', alt: 'Terralyt 3D view of the Gomti, Ekana stadium and the planetarium' },
+      { src: '/img/terralyt-horizon.webp', alt: 'Terralyt panorama of Lucknow to the horizon' },
+      { src: '/img/terralyt-street.webp', alt: 'Terralyt street-level view with trees and labels' },
+      { src: '/img/terralyt-night.webp', alt: 'Terralyt night view of the whole city' },
+      { src: '/img/terralyt-live.webp', alt: 'Terralyt app with the AI city analyst' },
     ],
     links: [
       { label: 'Live app', href: 'https://terralyt.onrender.com' },
       { label: 'Code', href: 'https://github.com/taqi-ai/Lucknow-LENS' },
     ],
+    funFact: 'I can now say I know Lucknow inside out. All 959,000 pieces of it.',
   },
   {
     id: 'lawyerup',
@@ -232,8 +240,13 @@ export const projects: Project[] = [
       "Built around India's DPDP privacy rules from day one",
     ],
     stack: ['FastAPI', 'Next.js', 'pgvector', 'Celery', 'Redis', 'Docker'],
-    gallery: [],
+    gallery: [
+      { src: '/img/lawyerup-hero.webp', alt: 'LawyerUP landing page' },
+      { src: '/img/lawyerup-assistant.webp', alt: 'LawyerUP AI legal assistant dashboard' },
+      { src: '/img/lawyerup-signin.webp', alt: 'LawyerUP sign-in page' },
+    ],
     links: [],
+    funFact: "Understands English, Hindi and Hinglish, because nobody asks 'bail kaise milegi?' in legalese.",
   },
   {
     id: 'lafda',
@@ -254,6 +267,7 @@ export const projects: Project[] = [
     stack: ['React', 'FastAPI', 'SQLAlchemy', 'JWT', 'pytest'],
     gallery: [{ src: '/img/lafda.webp', alt: 'Lafda Central home page' }],
     links: [{ label: 'Live app', href: 'https://lafda-central.vercel.app' }],
+    funFact: '100% fictional. No squads were dispatched in the making of this app.',
   },
   {
     id: 'brainrot',
@@ -272,9 +286,17 @@ export const projects: Project[] = [
       'Deployed on Render, built with a 4-person team I led',
     ],
     stack: ['Flask', 'Python', 'Matplotlib', 'JavaScript'],
-    gallery: [],
+    gallery: [{ src: '/img/brainrot-hero.webp', alt: 'Brainrot Score home page' }],
     links: [{ label: 'Code', href: 'https://github.com/taqi-ai/Brainrot_tester' }],
+    funFact: 'Ten questions, one score, zero mercy. It is more honest with you than your screen-time report.',
   },
+]
+
+export const funFacts = [
+  'Has rebuilt Lucknow twice: once in 3D for Terralyt, once as the road map on this badge.',
+  'Fluent in English, Hindi and stack traces.',
+  'Believes a demo that works beats a slide that promises.',
+  'Ships with AI agents. Owns every decision they make.',
 ]
 
 export type Skill = { name: string; icon?: string; usedIn: string[] }
@@ -331,6 +353,7 @@ export const skillGroups: { id: string; name: string; blurb: string; skills: Ski
     name: 'Ship and tools',
     blurb: 'How the work gets tested, deployed and kept running.',
     skills: [
+      { name: 'Microsoft Azure', icon: 'azure', usedIn: ['Ascora: App Service, Blob Storage, Azure OpenAI', 'LawyerUP: VM + PostgreSQL Flexible Server plan'] },
       { name: 'Docker', icon: 'docker', usedIn: ['Terralyt Lucknow', 'LawyerUP'] },
       { name: 'GitHub Actions', icon: 'githubactions', usedIn: ['Ascora', 'Lafda Central'] },
       { name: 'Vercel', icon: 'vercel', usedIn: ['Ascora', 'RideShield AI', 'Lafda Central'] },
