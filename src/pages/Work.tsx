@@ -1,9 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, Smiley, Trophy } from '@phosphor-icons/react'
 import PageHeader from '../components/PageHeader'
 import GlareHover from '../components/ui/GlareHover'
 import { projects, type Project } from '../content'
+import { useThemeName } from '../useThemeName'
+
+const CircularGallery = lazy(() => import('../components/ui/CircularGallery'))
+
+// One reel of shots across every project; clicking a shot opens that project's tab.
+const reel = projects.flatMap((p, pi) => p.gallery.slice(0, p.id === 'terralyt' ? 3 : 2).map((g) => ({ image: g.src, text: p.name, alt: g.alt, pi })))
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -61,6 +67,8 @@ function Visual({ p }: { p: Project }) {
 
 export default function Work() {
   const [index, setIndex] = useState(0)
+  const theme = useThemeName()
+  const panelRef = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const p = projects[index]
@@ -79,6 +87,25 @@ export default function Work() {
   return (
     <>
       <PageHeader title="Selected work, one tab each." accent={['tab']} intro="Six builds, three award winners. Every live app is linked, so you can try it yourself." />
+
+      {/* Drag, scroll or click: a curved 3D reel of every project (React Bits CircularGallery) */}
+      <div className="relative mt-10 h-[340px] md:h-[460px]">
+        <Suspense fallback={null}>
+          <CircularGallery
+            items={reel.map(({ image, text, alt }) => ({ image, text, alt }))}
+            bend={2.4}
+            itemAspect={1.45}
+            textColor={theme === 'dark' ? '#ecebe6' : '#141518'}
+            borderRadius={0.06}
+            font="600 28px 'Bricolage Grotesque Variable'"
+            scrollEase={0.05}
+            autoScroll={0.6}
+            openOnClick={false}
+            onItemClick={(_item, i) => { select(reel[i % reel.length].pi); panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
+          />
+        </Suspense>
+        <p className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 font-mono text-[11px] text-faint">Drag the reel, click a shot to open its project</p>
+      </div>
 
       <section className="mx-auto grid max-w-[1400px] gap-8 px-5 pb-32 pt-12 md:grid-cols-12 md:gap-10 md:px-10">
         {/* Tab list: vertical on desktop, horizontal pills on phones */}
@@ -111,7 +138,7 @@ export default function Work() {
           </div>
         </div>
 
-        <div className="relative min-w-0 md:col-span-9">
+        <div ref={panelRef} className="relative min-w-0 scroll-mt-28 md:col-span-9">
           <AnimatePresence mode="wait" initial={false}>
             <motion.article
               key={p.id}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   siPython, siPytorch, siOpencv, siUltralytics, siScikitlearn, siOnnx, siRoboflow, siReact, siNextdotjs, siTypescript,
@@ -11,6 +11,9 @@ import PageHeader from '../components/PageHeader'
 import SpotlightCard from '../components/ui/SpotlightCard'
 import { useThemeName } from '../useThemeName'
 import { skillGroups } from '../content'
+import LogoLoop from '../components/ui/LogoLoop'
+
+const DotGrid = lazy(() => import('../components/ui/DotGrid'))
 
 const icons: Record<string, SimpleIcon> = {
   python: siPython, pytorch: siPytorch, opencv: siOpencv, ultralytics: siUltralytics, scikitlearn: siScikitlearn,
@@ -40,18 +43,36 @@ export default function Stack() {
     <>
       <PageHeader title="The stack behind the builds." accent={['stack']} intro="Every skill here links back to a project where I used it. No logos for things I have only read about." />
 
-      <div className="marquee relative mt-14 overflow-hidden border-y border-line py-6 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
-        <div className="marquee-track flex w-max">
-          {[...marquee, ...marquee].map((icon, i) => (
-            <span key={icon.slug + i} className="flex shrink-0 items-center gap-3 px-7 text-muted">
-              <Glyph icon={icon} />
-              <span className="text-[15px] font-medium">{icon.title}</span>
-            </span>
-          ))}
-        </div>
+      {/* React Bits LogoLoop: hover a logo to magnify it */}
+      <div className="relative mt-14 border-y border-line py-7 text-muted">
+        <LogoLoop
+          logos={marquee.map((icon) => ({
+            node: (
+              <span className="flex items-center gap-3">
+                <Glyph icon={icon} />
+                <span className="text-[15px] font-medium">{icon.title}</span>
+              </span>
+            ),
+            title: icon.title,
+          }))}
+          speed={60}
+          gap={56}
+          logoHeight={30}
+          pauseOnHover
+          scaleOnHover
+          fadeOut
+          fadeOutColor="var(--bg)"
+          ariaLabel="Technologies I use"
+        />
       </div>
 
-      <section className="mx-auto max-w-[1400px] px-5 pb-32 pt-14 md:px-10">
+      <section className="relative isolate mx-auto max-w-[1400px] px-5 pb-32 pt-14 md:px-10">
+        {/* Living dot field behind the skills (React Bits DotGrid): dots part around the cursor */}
+        <div className="pointer-events-none absolute inset-0 -z-10 opacity-70 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]">
+          <Suspense fallback={null}>
+            <DotGrid dotSize={4} gap={22} baseColor={theme === 'dark' ? '#2a2c31' : '#d9d8d2'} activeColor="#ff6a2b" proximity={140} shockRadius={220} shockStrength={4} className="h-full w-full" />
+          </Suspense>
+        </div>
         <div role="tablist" aria-label="Skill groups" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
           {skillGroups.map((t, i) => {
             const active = i === index

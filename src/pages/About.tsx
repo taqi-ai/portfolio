@@ -3,6 +3,7 @@ import { ArrowsClockwise } from '@phosphor-icons/react'
 import PageHeader from '../components/PageHeader'
 import Manifesto from '../components/Manifesto'
 import TiltedCard from '../components/ui/TiltedCard'
+import CurvedLoop from '../components/ui/CurvedLoop'
 import { funFacts, profile } from '../content'
 
 const ease = [0.16, 1, 0.3, 1] as const
@@ -99,6 +100,21 @@ export default function About() {
 
         </div>
       </section>
+
+      {/* Drag it, or scroll and watch it speed up (React Bits CurvedLoop) */}
+      <div className="display -mb-6 select-none text-accent">
+        <CurvedLoop
+          marqueeText="Lucknow ✦ AI and ML ✦ Team lead ✦ Builder ✦ AIR 3 ✦"
+          speed={1.6}
+          curveAmount={260}
+          interactive
+          fontSize={88}
+          fontWeight={650}
+          color="var(--accent)"
+          separator=""
+          scrollBoost={1.5}
+        />
+      </div>
 
       <Manifesto />
     </>

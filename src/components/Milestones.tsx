@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { milestones } from '../content'
+import DecryptedText from './ui/DecryptedText'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -93,7 +94,7 @@ export default function Milestones() {
             >
               <div className="md:col-span-5">
                 <div className="display text-[clamp(5rem,14vw,12rem)] font-semibold leading-[0.85] tracking-[-0.05em] text-accent tabular-nums">
-                  {m.stat}
+                  <DecryptedText key={m.id} text={m.stat} animateOn="view" sequential revealDirection="start" speed={45} characters="0123456789#%AIR" />
                 </div>
                 <p className="mt-3 font-mono text-sm text-muted">{m.statLabel}</p>
                 <h3 className="display mt-8 text-3xl font-semibold leading-tight md:text-4xl">{m.title}</h3>

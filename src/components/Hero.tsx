@@ -1,25 +1,28 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, HandGrabbing } from '@phosphor-icons/react'
 import RotatingText from './ui/RotatingText'
 import ShinyText from './ui/ShinyText'
 import Magnet from './ui/Magnet'
+import VariableProximity from './ui/VariableProximity'
+import GradientText from './ui/GradientText'
 import { profile, rotating } from '../content'
 import { useThemeName } from '../useThemeName'
 
 // WebGL pieces load after the text is on screen.
 const Lanyard = lazy(() => import('./ui/Lanyard'))
 const Topography = lazy(() => import('./ui/Topography'))
+const LightRays = lazy(() => import('./ui/LightRays'))
 
 const ease = [0.16, 1, 0.3, 1] as const
 
-function Line({ text, delay }: { text: string; delay: number }) {
+function Line({ children, delay }: { children: React.ReactNode; delay: number }) {
   const reduce = useReducedMotion()
   return (
     <span className="block overflow-hidden pb-[0.08em]">
       <motion.span className="block origin-bottom-left" initial={reduce ? false : { y: '105%', rotate: 4 }} animate={{ y: 0, rotate: 0 }} transition={{ duration: 1.2, delay, ease }}>
-        {text}
+        {children}
       </motion.span>
     </span>
   )
@@ -40,6 +43,7 @@ export default function Hero() {
   const reduce = useReducedMotion()
   const theme = useThemeName()
   const desktop = useIsDesktop()
+  const heroRef = useRef<HTMLElement>(null)
   const fade = (d: number) => ({
     initial: reduce ? false : { opacity: 0, y: 16, filter: 'blur(6px)' },
     animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
@@ -57,7 +61,7 @@ export default function Hero() {
         finish="glossy"
         metal="graphite"
         anchor={desktop ? 'right' : 'center'}
-        size={desktop ? 0.62 : 0.66}
+        size={desktop ? 0.54 : 0.66}
         strapLength={desktop ? 0.4 : 0.36}
         cornerRadius={0.35}
         intro={!reduce}
@@ -67,7 +71,7 @@ export default function Hero() {
   )
 
   return (
-    <section className="relative isolate overflow-hidden md:min-h-[100dvh]">
+    <section ref={heroRef} className="relative isolate overflow-hidden md:min-h-[100dvh]">
       {/* Living terrain (React Bits Topography): lifts under the cursor, pulses on click */}
       <motion.div className="absolute inset-0 -z-20" initial={reduce ? false : { opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 2.2, ease }}>
         <Suspense fallback={null}>
@@ -87,6 +91,27 @@ export default function Hero() {
           />
         </Suspense>
       </motion.div>
+      {/* Ember light rays from above, spotlighting the badge (React Bits LightRays) */}
+      <div className="pointer-events-none absolute inset-0 -z-[15] mix-blend-screen [html[data-theme=light]_&]:mix-blend-multiply">
+        <Suspense fallback={null}>
+          <LightRays
+            raysOrigin={desktop ? 'top-right' : 'top-center'}
+            raysColor={theme === 'dark' ? '#ff8a4c' : '#e0531a'}
+            raysSpeed={0.6}
+            lightSpread={0.9}
+            rayLength={2.2}
+            intensity={theme === 'dark' ? 0.75 : 0.45}
+            haze={0.3}
+            followMouse
+            mouseInfluence={0.08}
+            cursorShadow={false}
+            clickPulse
+            lightMode={theme === 'light'}
+            className="absolute inset-0"
+          />
+        </Suspense>
+      </div>
+
       {/* Readability veil on the text side and a soft fade into the next section */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--bg)_8%,color-mix(in_oklab,var(--bg)_55%,transparent)_42%,transparent_70%)] max-md:bg-[linear-gradient(to_bottom,transparent_0%,var(--bg)_62%)]" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-[var(--bg)]" />
@@ -101,9 +126,23 @@ export default function Hero() {
             <ShinyText text="HacXLerate 2026, out of 800+ teams" color={theme === 'dark' ? '#9a9ca3' : '#55585f'} shineColor={theme === 'dark' ? '#ffffff' : '#141518'} speed={3} />
           </motion.p>
 
-          <h1 className="display text-[clamp(3rem,7.8vw,8.4rem)] font-semibold leading-[0.9]">
-            <Line text={profile.first} delay={0.2} />
-            <Line text={profile.last} delay={0.34} />
+          <h1 className="display whitespace-nowrap text-[clamp(2.9rem,7.2vw,8rem)] font-semibold leading-[0.92]">
+            <span className="sr-only">Mohd Taqi Abbas Haideri, AI and ML developer. </span>
+            <Line delay={0.2}>
+              <VariableProximity
+                label="Learning fast."
+                containerRef={heroRef}
+                fromFontVariationSettings="'wght' 560, 'wdth' 100"
+                toFontVariationSettings="'wght' 800, 'wdth' 82"
+                radius={220}
+                falloff="gaussian"
+              />
+            </Line>
+            <Line delay={0.34}>
+              <GradientText colors={['#ff6a2b', '#ffb38a', '#ff3d00', '#ffd2b8', '#ff6a2b']} animationSpeed={6} className="!mx-0 !inline-block whitespace-nowrap pb-[0.06em]">
+                Building faster.
+              </GradientText>
+            </Line>
           </h1>
 
           <motion.div {...fade(0.6)} className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-[clamp(1.25rem,2.2vw,1.9rem)] font-medium">
@@ -120,7 +159,7 @@ export default function Hero() {
           </motion.div>
 
           <motion.p {...fade(0.7)} className="mt-5 max-w-[42ch] text-[17px] leading-relaxed text-muted">
-            AI and ML undergrad at Chandigarh University. I ship live products, then defend them in front of national juries.
+            I'm Taqi, an AI and ML undergrad at Chandigarh University. I build live products, then defend them in front of national juries.
           </motion.p>
 
           <motion.div {...fade(0.8)} className="mt-9 flex flex-wrap items-center gap-3">
