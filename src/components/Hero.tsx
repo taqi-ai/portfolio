@@ -10,7 +10,7 @@ import GradientText from './ui/GradientText'
 import { profile, rotating } from '../content'
 import { useThemeName } from '../useThemeName'
 import { dprFor, useQuality } from '../perf'
-import { useTone } from '../palette'
+import { usePalette, useTone } from '../palette'
 
 // WebGL pieces load after the text is on screen.
 const Lanyard = lazy(() => import('./ui/Lanyard'))
@@ -47,6 +47,7 @@ export default function Hero() {
   const desktop = useIsDesktop()
   const q = useQuality()
   const tone = useTone(theme)
+  const pal = usePalette()
   const dpr = dprFor(q)
   const heroRef = useRef<HTMLElement>(null)
   const fade = (d: number) => ({
@@ -58,9 +59,9 @@ export default function Hero() {
   const badge = (
     <Suspense fallback={null}>
       <Lanyard
-        frontImage="/img/badge-front.jpg"
-        backImage="/img/badge-back.jpg"
-        strapImage="/img/badge-strap.png"
+        frontImage={`/img/badge-front-${pal}.jpg`}
+        backImage={`/img/badge-back-${pal}.jpg`}
+        strapImage={`/img/badge-strap-${pal}.png`}
         strapColor="#121316"
         cardColor="#0c0d0f"
         finish="glossy"

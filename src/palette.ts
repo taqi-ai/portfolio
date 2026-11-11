@@ -3,12 +3,17 @@ import { useSyncExternalStore } from 'react'
 /*
   Accent palettes. Each has a dark-mode and a light-mode variant (light variants are darker so
   white button text keeps WCAG AA contrast). CSS variables come from index.css
-  ([data-palette] selectors); WebGL effects read the same values from here.
+  ([data-palette] selectors). Violet is the default.; WebGL effects read the same values from here.
 */
 export type PaletteId = 'ember' | 'ocean' | 'jade' | 'violet' | 'gold'
 type Tone = { accent: string; glow: string; gradient: string[] }
 
 export const palettes: { id: PaletteId; name: string; dark: Tone; light: Tone }[] = [
+  {
+    id: 'violet', name: 'Violet',
+    dark: { accent: '#a78bfa', glow: '#c0abff', gradient: ['#a78bfa', '#ddd2ff', '#7c5cf0', '#ece6ff', '#a78bfa'] },
+    light: { accent: '#6d3fe0', glow: '#7f55ee', gradient: ['#6d3fe0', '#9a7bf5', '#4f22c4', '#a98ef7', '#6d3fe0'] },
+  },
   {
     id: 'ember', name: 'Ember',
     dark: { accent: '#ff6a2b', glow: '#ff8a4c', gradient: ['#ff6a2b', '#ffb38a', '#ff3d00', '#ffd2b8', '#ff6a2b'] },
@@ -25,11 +30,6 @@ export const palettes: { id: PaletteId; name: string; dark: Tone; light: Tone }[
     light: { accent: '#0b7a54', glow: '#12a06f', gradient: ['#0b7a54', '#2cb985', '#06603f', '#46c995', '#0b7a54'] },
   },
   {
-    id: 'violet', name: 'Violet',
-    dark: { accent: '#a78bfa', glow: '#c0abff', gradient: ['#a78bfa', '#ddd2ff', '#7c5cf0', '#ece6ff', '#a78bfa'] },
-    light: { accent: '#6d3fe0', glow: '#7f55ee', gradient: ['#6d3fe0', '#9a7bf5', '#4f22c4', '#a98ef7', '#6d3fe0'] },
-  },
-  {
     id: 'gold', name: 'Gold',
     dark: { accent: '#f5c04a', glow: '#ffd47a', gradient: ['#f5c04a', '#ffe7a8', '#e09b12', '#fff0c7', '#f5c04a'] },
     light: { accent: '#8f6200', glow: '#a87400', gradient: ['#8f6200', '#c48f12', '#6b4800', '#d6a434', '#8f6200'] },
@@ -37,7 +37,7 @@ export const palettes: { id: PaletteId; name: string; dark: Tone; light: Tone }[
 ]
 
 const listeners = new Set<() => void>()
-const read = (): PaletteId => (document.documentElement.dataset.palette as PaletteId) || 'ember'
+const read = (): PaletteId => (document.documentElement.dataset.palette as PaletteId) || 'violet'
 
 export function setPalette(id: PaletteId) {
   document.documentElement.dataset.palette = id
@@ -49,7 +49,7 @@ export function usePalette(): PaletteId {
   return useSyncExternalStore(
     (cb) => { listeners.add(cb); return () => listeners.delete(cb) },
     read,
-    () => 'ember',
+    () => 'violet',
   )
 }
 
