@@ -6,6 +6,7 @@ import Hero from '../components/Hero'
 import Proof from '../components/Proof'
 import SpotlightCard from '../components/ui/SpotlightCard'
 import { useThemeName } from '../useThemeName'
+import { alpha, useTone } from '../palette'
 import { milestones, projects } from '../content'
 
 const ease = [0.16, 1, 0.3, 1] as const
@@ -16,7 +17,6 @@ const reveal = (i: number) => ({
   transition: { duration: 0.8, delay: i * 0.08, ease },
 })
 
-const spot = 'rgba(255, 106, 43, 0.22)'
 
 function Go({ label }: { label: string }) {
   return (
@@ -31,6 +31,7 @@ const logos: SimpleIcon[] = [siPython, siPytorch, siReact, siThreedotjs, siFasta
 
 export default function Home() {
   const theme = useThemeName() === 'light' ? 'light' : 'dark'
+  const spot = alpha(useTone(theme).accent, 0.22)
   return (
     <>
       <Hero />

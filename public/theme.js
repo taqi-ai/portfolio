@@ -3,4 +3,6 @@ try {
   var t = localStorage.getItem('theme');
   if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   document.documentElement.dataset.theme = t;
+  var p = localStorage.getItem('palette');
+  if (p && /^(ember|ocean|jade|violet|gold)$/.test(p)) document.documentElement.dataset.palette = p;
 } catch (e) {}

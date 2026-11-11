@@ -13,6 +13,7 @@ import { useThemeName } from '../useThemeName'
 import { skillGroups } from '../content'
 import LogoLoop from '../components/ui/LogoLoop'
 import { dprFor, useQuality } from '../perf'
+import { alpha, useTone } from '../palette'
 
 const DotGrid = lazy(() => import('../components/ui/DotGrid'))
 
@@ -37,6 +38,7 @@ function Glyph({ icon, className = 'size-7', name }: { icon?: SimpleIcon; classN
 export default function Stack() {
   const theme = useThemeName() === 'light' ? 'light' : 'dark'
   const q = useQuality()
+  const tone = useTone(theme)
   const [index, setIndex] = useState(0)
   const reduce = useReducedMotion()
   const g = skillGroups[index]
@@ -72,7 +74,7 @@ export default function Stack() {
         {/* Living dot field behind the skills (React Bits DotGrid): dots part around the cursor */}
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-70 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]">
           {q !== 'low' && <Suspense fallback={null}>
-            <DotGrid dpr={dprFor(q)} dotSize={4} gap={22} baseColor={theme === 'dark' ? '#2a2c31' : '#d9d8d2'} activeColor="#ff6a2b" proximity={140} shockRadius={220} shockStrength={4} className="h-full w-full" />
+            <DotGrid dpr={dprFor(q)} dotSize={4} gap={22} baseColor={theme === 'dark' ? '#2a2c31' : '#d9d8d2'} activeColor={tone.accent} proximity={140} shockRadius={220} shockStrength={4} className="h-full w-full" />
           </Suspense>}
         </div>
         <div role="tablist" aria-label="Skill groups" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
@@ -114,7 +116,7 @@ export default function Stack() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: i * 0.04, ease }}
                 >
-                  <SpotlightCard theme={theme} spotlightColor="rgba(255, 106, 43, 0.2)" className="flex h-full flex-col justify-between gap-6 rounded-[22px] border border-line bg-surface p-5 md:p-6">
+                  <SpotlightCard theme={theme} spotlightColor={alpha(tone.accent, 0.2)} className="flex h-full flex-col justify-between gap-6 rounded-[22px] border border-line bg-surface p-5 md:p-6">
                     <span className="text-fg/90"><Glyph icon={s.icon ? icons[s.icon] : undefined} name={s.icon} className="size-8" /></span>
                     <div>
                       <p className="text-[16px] font-semibold">{s.name}</p>

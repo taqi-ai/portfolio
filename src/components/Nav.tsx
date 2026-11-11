@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { House, Path, SquaresFour, Stack, User, Moon, Sun, EnvelopeSimple } from '@phosphor-icons/react'
+import { House, Path, SquaresFour, Stack, User, Moon, Sun, EnvelopeSimple, Check } from '@phosphor-icons/react'
+import { palettes, setPalette, usePalette, type PaletteId } from '../palette'
 import { profile } from '../content'
 import { scrollToBottom } from '../scroll'
 
@@ -20,30 +21,98 @@ function applyTheme(t: string) {
 }
 
 /*
-  Day/night switch: the new theme spreads out from the button as an expanding circle
-  (View Transitions API). Falls back to an instant switch where unsupported or with reduced motion.
+  Colour changes (day/night and palettes) spread out from where you clicked as an expanding
+  circle (View Transitions API). Instant where unsupported or with reduced motion.
 */
+function reveal(e: React.MouseEvent, change: () => void) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
+  if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return }
+  const x = e.clientX || innerWidth - 60
+  const y = e.clientY || 40
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+  const t = doc.startViewTransition(change)
+  t.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 1100, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', pseudoElement: '::view-transition-new(root)' },
+    )
+  })
+}
+
 function useTheme() {
   const [theme, setTheme] = useState<string>(() => document.documentElement.dataset.theme || 'dark')
   const toggle = (e: React.MouseEvent) => {
     const next = theme === 'dark' ? 'light' : 'dark'
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
-    if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      applyTheme(next); setTheme(next); return
-    }
-    const x = e.clientX || innerWidth - 60
-    const y = e.clientY || 40
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
-    const t = doc.startViewTransition(() => { applyTheme(next); setTheme(next) })
-    t.ready.then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 1100, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', pseudoElement: '::view-transition-new(root)' },
-      )
-    })
+    reveal(e, () => { applyTheme(next); setTheme(next) })
   }
   useEffect(() => { applyTheme(theme) }, [theme])
   return [theme, toggle] as const
+}
+
+/* Palette picker: a swatch button that opens five accent colours. */
+function PalettePicker({ theme }: { theme: string }) {
+  const current = usePalette()
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const swatch = (id: PaletteId) => { const p = palettes.find((x) => x.id === id)!; return theme === 'light' ? p.light.accent : p.dark.accent }
+
+  useEffect(() => {
+    if (!open) return
+    const close = (ev: PointerEvent) => { if (!root.current?.contains(ev.target as Node)) setOpen(false) }
+    const esc = (ev: KeyboardEvent) => { if (ev.key === 'Escape') setOpen(false) }
+    window.addEventListener('pointerdown', close)
+    window.addEventListener('keydown', esc)
+    return () => { window.removeEventListener('pointerdown', close); window.removeEventListener('keydown', esc) }
+  }, [open])
+
+  return (
+    <div ref={root} className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="grid size-10 place-items-center rounded-full transition-colors hover:bg-fg/5"
+        aria-label="Choose accent colour"
+        aria-expanded={open}
+        aria-haspopup="true"
+      >
+        <span className="size-[18px] rounded-full ring-2 ring-fg/15 transition-transform duration-300 hover:scale-110" style={{ background: `conic-gradient(${palettes.map((p) => swatch(p.id)).join(', ')}, ${swatch('ember')})` }} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="radiogroup"
+            aria-label="Accent colour"
+            initial={{ opacity: 0, y: -8, scale: 0.92, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -6, scale: 0.95, filter: 'blur(4px)' }}
+            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+            className="absolute right-0 top-12 z-50 flex origin-top-right gap-1.5 rounded-full border border-line bg-surface p-1.5 shadow-[0_20px_50px_-15px_rgb(0_0_0/0.5)]"
+          >
+            {palettes.map((p, i) => {
+              const active = p.id === current
+              return (
+                <motion.button
+                  key={p.id}
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={p.name}
+                  title={p.name}
+                  initial={{ opacity: 0, scale: 0.4 }}
+                  animate={{ opacity: 1, scale: 1, transition: { delay: 0.03 * i, type: 'spring', stiffness: 500, damping: 26 } }}
+                  whileHover={{ scale: 1.15 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={(e) => { if (!active) reveal(e, () => setPalette(p.id)); setOpen(false) }}
+                  className="grid size-8 place-items-center rounded-full"
+                  style={{ background: swatch(p.id) }}
+                >
+                  {active && <Check size={14} weight="bold" color={theme === 'light' ? '#ffffff' : '#0b0c0e'} />}
+                </motion.button>
+              )
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
 }
 
 export default function Nav() {
@@ -77,7 +146,8 @@ export default function Nav() {
             })}
           </ul>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
+            <PalettePicker theme={theme} />
             <button
               onClick={toggle}
               className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-fg/5 hover:text-fg"

@@ -36,9 +36,9 @@
   --fg: #141518;
   --muted: #55585f;
   --faint: #8b8e95;
-  --accent: #d9480f;
+  --accent: #c4400c;
   --accent-ink: #fff7f2;
-  --accent-soft: rgb(217 72 15 / 0.1);
+  --accent-soft: rgb(196 64 12 / 0.1);
   --map-major: rgb(217 72 15 / 0.85);
   --map-minor: rgb(20 21 24 / 0.14);
   --map-water: rgb(40 100 200 / 0.5);
@@ -96,6 +96,21 @@ body {
   opacity: 0.05;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
+
+/* Accent palettes (see src/palette.ts). Ember is the default defined above. */
+[data-palette="ocean"],
+[data-palette="ocean"][data-theme="dark"] { --accent: #3fb5ff; --accent-ink: #0b0c0e; --accent-soft: rgb(63 181 255 / 0.14); --map-major: rgb(63 181 255 / 0.95); }
+[data-palette="ocean"][data-theme="light"] { --accent: #0a6fc2; --accent-ink: #ffffff; --accent-soft: rgb(10 111 194 / 0.1); --map-major: rgb(10 111 194 / 0.85); }
+[data-palette="jade"],
+[data-palette="jade"][data-theme="dark"] { --accent: #2fd396; --accent-ink: #0b0c0e; --accent-soft: rgb(47 211 150 / 0.14); --map-major: rgb(47 211 150 / 0.95); }
+[data-palette="jade"][data-theme="light"] { --accent: #0b7a54; --accent-ink: #ffffff; --accent-soft: rgb(11 122 84 / 0.1); --map-major: rgb(11 122 84 / 0.85); }
+[data-palette="violet"],
+[data-palette="violet"][data-theme="dark"] { --accent: #a78bfa; --accent-ink: #0b0c0e; --accent-soft: rgb(167 139 250 / 0.14); --map-major: rgb(167 139 250 / 0.95); }
+[data-palette="violet"][data-theme="light"] { --accent: #6d3fe0; --accent-ink: #ffffff; --accent-soft: rgb(109 63 224 / 0.1); --map-major: rgb(109 63 224 / 0.85); }
+[data-palette="gold"],
+[data-palette="gold"][data-theme="dark"] { --accent: #f5c04a; --accent-ink: #0b0c0e; --accent-soft: rgb(245 192 74 / 0.14); --map-major: rgb(245 192 74 / 0.95); }
+[data-palette="gold"][data-theme="light"] { --accent: #8f6200; --accent-ink: #ffffff; --accent-soft: rgb(143 98 0 / 0.1); --map-major: rgb(143 98 0 / 0.85); }
+
 [data-theme="light"] .grain::after { opacity: 0.035; }
 
 .marquee-track { animation: marquee 38s linear infinite; }

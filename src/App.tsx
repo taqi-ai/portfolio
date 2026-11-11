@@ -8,6 +8,8 @@ import Home from './pages/Home'
 import { scrollToTop } from './scroll'
 import ClickSpark from './components/ui/ClickSpark'
 import { useQuality, watchFrames } from './perf'
+import { useTone } from './palette'
+import { useThemeName } from './useThemeName'
 
 const Journey = lazy(() => import('./pages/Journey'))
 const Work = lazy(() => import('./pages/Work'))
@@ -25,6 +27,7 @@ const titles: Record<string, string> = {
 export default function App() {
   const location = useLocation()
   const q = useQuality()
+  const tone = useTone(useThemeName())
 
   useEffect(() => {
     // Smooth scrolling only on mouse/trackpad devices with headroom; touch scrolling stays native.
@@ -41,7 +44,7 @@ export default function App() {
   }, [location.pathname])
 
   return (
-    <ClickSpark sparkColor={['#ff6a2b', '#ffb08a']} sparkSize={9} sparkRadius={20} sparkCount={9} duration={480}>
+    <ClickSpark sparkColor={[tone.accent, tone.gradient[1]]} sparkSize={9} sparkRadius={20} sparkCount={9} duration={480}>
     <div className="grain">
       <Nav />
       {/* Main sits above the footer; the footer is revealed underneath as the page lifts away. */}

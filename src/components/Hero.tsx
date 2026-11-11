@@ -10,6 +10,7 @@ import GradientText from './ui/GradientText'
 import { profile, rotating } from '../content'
 import { useThemeName } from '../useThemeName'
 import { dprFor, useQuality } from '../perf'
+import { useTone } from '../palette'
 
 // WebGL pieces load after the text is on screen.
 const Lanyard = lazy(() => import('./ui/Lanyard'))
@@ -45,6 +46,7 @@ export default function Hero() {
   const theme = useThemeName()
   const desktop = useIsDesktop()
   const q = useQuality()
+  const tone = useTone(theme)
   const dpr = dprFor(q)
   const heroRef = useRef<HTMLElement>(null)
   const fade = (d: number) => ({
@@ -80,7 +82,7 @@ export default function Hero() {
       <motion.div className="absolute inset-0 -z-20" initial={reduce ? false : { opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 2.2, ease }}>
         <Suspense fallback={null}>
           <Topography
-            color={theme === 'dark' ? '#ff6a2b' : '#d9480f'}
+            color={tone.accent}
             lightMode={theme === 'light'}
             lineCount={q === 'low' ? 18 : q === 'medium' ? 24 : 30}
             dpr={dpr}
@@ -102,7 +104,7 @@ export default function Hero() {
         <Suspense fallback={null}>
           <LightRays
             raysOrigin={desktop ? 'top-right' : 'top-center'}
-            raysColor={theme === 'dark' ? '#ff8a4c' : '#e0531a'}
+            raysColor={tone.glow}
             raysSpeed={0.6}
             lightSpread={0.9}
             rayLength={2.2}
@@ -147,7 +149,7 @@ export default function Hero() {
               />
             </Line>
             <Line delay={0.34}>
-              <GradientText colors={['#ff6a2b', '#ffb38a', '#ff3d00', '#ffd2b8', '#ff6a2b']} animationSpeed={6} className="!mx-0 !inline-block whitespace-nowrap pb-[0.06em]">
+              <GradientText colors={tone.gradient} animationSpeed={6} className="!mx-0 !inline-block whitespace-nowrap pb-[0.06em]">
                 Building faster.
               </GradientText>
             </Line>
