@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useQuality } from '../perf'
 
 const ease = [0.76, 0, 0.24, 1] as const
 const COLS = 5
@@ -12,14 +13,16 @@ const COLS = 5
 */
 export default function Page({ name, children }: { name: string; children: ReactNode }) {
   const reduce = useReducedMotion()
+  const q = useQuality()
   if (reduce) return <>{children}</>
+  const blur = (px: number) => (q === 'high' ? `blur(${px}px)` : 'none')
 
   return (
     <>
       <motion.div
-        initial={{ opacity: 0, y: 80, scale: 0.98, filter: 'blur(10px)' }}
-        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', transition: { duration: 0.9, delay: 0.55, ease: [0.16, 1, 0.3, 1] } }}
-        exit={{ opacity: 0, y: -40, scale: 0.98, filter: 'blur(6px)', transition: { duration: 0.45, ease } }}
+        initial={{ opacity: 0, y: 80, scale: 0.98, filter: blur(10) }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: blur(0), transition: { duration: 0.9, delay: 0.55, ease: [0.16, 1, 0.3, 1] } }}
+        exit={{ opacity: 0, y: -40, scale: 0.98, filter: blur(6), transition: { duration: 0.45, ease } }}
         style={{ transformOrigin: '50% 0%' }}
       >
         {children}

@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader'
 import GlareHover from '../components/ui/GlareHover'
 import { projects, type Project } from '../content'
 import { useThemeName } from '../useThemeName'
+import { dprFor, useQuality } from '../perf'
 
 const CircularGallery = lazy(() => import('../components/ui/CircularGallery'))
 
@@ -68,6 +69,7 @@ function Visual({ p }: { p: Project }) {
 export default function Work() {
   const [index, setIndex] = useState(0)
   const theme = useThemeName()
+  const q = useQuality()
   const panelRef = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -99,7 +101,8 @@ export default function Work() {
             borderRadius={0.06}
             font="600 28px 'Bricolage Grotesque Variable'"
             scrollEase={0.05}
-            autoScroll={0.6}
+            autoScroll={q === 'low' ? 0 : 0.6}
+            dpr={dprFor(q)}
             openOnClick={false}
             onItemClick={(_item, i) => { select(reel[i % reel.length].pi); panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
           />

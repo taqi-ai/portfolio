@@ -40,6 +40,8 @@ export interface LanyardProps {
   intro?: boolean;
   /** Canvas only catches the pointer while it is over the card, so content underneath stays clickable. */
   passThrough?: boolean;
+  /** Upper bound for the render resolution (device pixel ratio). */
+  maxDpr?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -890,6 +892,7 @@ const Lanyard = ({
   interactive = true,
   intro = true,
   passThrough = false,
+  maxDpr = 2,
   className = '',
   style
 }: LanyardProps) => {
@@ -898,6 +901,9 @@ const Lanyard = ({
   const applyRef = useRef<(() => void) | null>(null);
   const passRef = useRef(passThrough);
   passRef.current = passThrough;
+  const dprRef = useRef(maxDpr);
+  const resizeRef = useRef<(() => void) | null>(null);
+  if (dprRef.current !== maxDpr) { dprRef.current = maxDpr; resizeRef.current?.(); }
 
   settingsRef.current = {
     frontImage,
@@ -1450,12 +1456,13 @@ const Lanyard = ({
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprRef.current));
       renderer.setSize(view.width, view.height, false);
       apply();
       render();
     };
 
+    resizeRef.current = resize;
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersectionObserver = new IntersectionObserver(([entry]) => {

@@ -13,8 +13,7 @@ import {
   type RefObject
 } from 'react';
 
-const FONT_IMPORT =
-  "@import url('https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap');";
+// The Google Fonts import was removed: the hero uses the self-hosted Bricolage font.
 
 type Falloff = 'linear' | 'exponential' | 'gaussian';
 
@@ -410,7 +409,6 @@ const VariableProximity = forwardRef<HTMLSpanElement, VariableProximityProps>((p
 
   return (
     <>
-      <style>{FONT_IMPORT}</style>
       <span
         ref={setRoot}
         className={className}

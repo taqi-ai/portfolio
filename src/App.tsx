@@ -7,6 +7,7 @@ import Page from './components/Page'
 import Home from './pages/Home'
 import { scrollToTop } from './scroll'
 import ClickSpark from './components/ui/ClickSpark'
+import { useQuality, watchFrames } from './perf'
 
 const Journey = lazy(() => import('./pages/Journey'))
 const Work = lazy(() => import('./pages/Work'))
@@ -23,17 +24,20 @@ const titles: Record<string, string> = {
 
 export default function App() {
   const location = useLocation()
+  const q = useQuality()
 
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // Smooth scrolling only on mouse/trackpad devices with headroom; touch scrolling stays native.
+    if (q === 'low' || matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches) return
     let cleanup: (() => void) | undefined
     let alive = true
     import('./smooth').then((m) => { if (alive) cleanup = m.initSmooth() })
     return () => { alive = false; cleanup?.() }
-  }, [])
+  }, [q])
 
   useEffect(() => {
     document.title = titles[location.pathname] ?? titles['/']
+    watchFrames()
   }, [location.pathname])
 
   return (

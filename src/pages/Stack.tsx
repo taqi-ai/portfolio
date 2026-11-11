@@ -12,6 +12,7 @@ import SpotlightCard from '../components/ui/SpotlightCard'
 import { useThemeName } from '../useThemeName'
 import { skillGroups } from '../content'
 import LogoLoop from '../components/ui/LogoLoop'
+import { dprFor, useQuality } from '../perf'
 
 const DotGrid = lazy(() => import('../components/ui/DotGrid'))
 
@@ -35,6 +36,7 @@ function Glyph({ icon, className = 'size-7', name }: { icon?: SimpleIcon; classN
 
 export default function Stack() {
   const theme = useThemeName() === 'light' ? 'light' : 'dark'
+  const q = useQuality()
   const [index, setIndex] = useState(0)
   const reduce = useReducedMotion()
   const g = skillGroups[index]
@@ -69,9 +71,9 @@ export default function Stack() {
       <section className="relative isolate mx-auto max-w-[1400px] px-5 pb-32 pt-14 md:px-10">
         {/* Living dot field behind the skills (React Bits DotGrid): dots part around the cursor */}
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-70 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]">
-          <Suspense fallback={null}>
-            <DotGrid dotSize={4} gap={22} baseColor={theme === 'dark' ? '#2a2c31' : '#d9d8d2'} activeColor="#ff6a2b" proximity={140} shockRadius={220} shockStrength={4} className="h-full w-full" />
-          </Suspense>
+          {q !== 'low' && <Suspense fallback={null}>
+            <DotGrid dpr={dprFor(q)} dotSize={4} gap={22} baseColor={theme === 'dark' ? '#2a2c31' : '#d9d8d2'} activeColor="#ff6a2b" proximity={140} shockRadius={220} shockStrength={4} className="h-full w-full" />
+          </Suspense>}
         </div>
         <div role="tablist" aria-label="Skill groups" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
           {skillGroups.map((t, i) => {

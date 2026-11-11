@@ -5,6 +5,7 @@ import '@fontsource-variable/roboto-flex/standard.css'
 import TextPressure from './ui/TextPressure'
 import Magnet from './ui/Magnet'
 import { profile } from '../content'
+import { useQuality } from '../perf'
 
 /*
   Reveal footer: sticks to the bottom of the viewport underneath <main>, so the page lifts away
@@ -12,6 +13,7 @@ import { profile } from '../content'
   using Roboto Flex's width and weight axes (self-hosted).
 */
 export default function Footer() {
+  const q = useQuality()
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
@@ -91,7 +93,7 @@ export default function Footer() {
             weight
             flex
             scale
-            idle="wave"
+            idle={q === 'low' ? 'none' : 'wave'}
             idleSpeed={0.6}
             textColor="var(--fg)"
             pressureColor="var(--accent)"

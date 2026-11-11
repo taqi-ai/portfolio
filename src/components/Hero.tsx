@@ -9,6 +9,7 @@ import VariableProximity from './ui/VariableProximity'
 import GradientText from './ui/GradientText'
 import { profile, rotating } from '../content'
 import { useThemeName } from '../useThemeName'
+import { dprFor, useQuality } from '../perf'
 
 // WebGL pieces load after the text is on screen.
 const Lanyard = lazy(() => import('./ui/Lanyard'))
@@ -29,9 +30,9 @@ function Line({ children, delay }: { children: React.ReactNode; delay: number })
 }
 
 function useIsDesktop() {
-  const [desk, setDesk] = useState(() => matchMedia('(min-width: 768px)').matches)
+  const [desk, setDesk] = useState(() => matchMedia('(min-width: 1024px)').matches)
   useEffect(() => {
-    const mq = matchMedia('(min-width: 768px)')
+    const mq = matchMedia('(min-width: 1024px)')
     const on = () => setDesk(mq.matches)
     mq.addEventListener('change', on)
     return () => mq.removeEventListener('change', on)
@@ -43,6 +44,8 @@ export default function Hero() {
   const reduce = useReducedMotion()
   const theme = useThemeName()
   const desktop = useIsDesktop()
+  const q = useQuality()
+  const dpr = dprFor(q)
   const heroRef = useRef<HTMLElement>(null)
   const fade = (d: number) => ({
     initial: reduce ? false : { opacity: 0, y: 16, filter: 'blur(6px)' },
@@ -66,6 +69,7 @@ export default function Hero() {
         cornerRadius={0.35}
         intro={!reduce}
         passThrough={desktop}
+        maxDpr={dpr}
       />
     </Suspense>
   )
@@ -78,12 +82,13 @@ export default function Hero() {
           <Topography
             color={theme === 'dark' ? '#ff6a2b' : '#d9480f'}
             lightMode={theme === 'light'}
-            lineCount={30}
+            lineCount={q === 'low' ? 18 : q === 'medium' ? 24 : 30}
+            dpr={dpr}
             elevation={1.15}
             tilt={42}
             speed={0.16}
-            glow={theme === 'dark' ? 0.7 : 0.4}
-            markers="plus"
+            glow={q === 'low' ? 0 : theme === 'dark' ? 0.7 : 0.4}
+            markers={q === 'low' ? 'none' : 'plus'}
             hoverEffect="lift"
             clickEffect="pulse"
             mouseRadius={1.6}
@@ -92,6 +97,7 @@ export default function Hero() {
         </Suspense>
       </motion.div>
       {/* Ember light rays from above, spotlighting the badge (React Bits LightRays) */}
+      {q !== 'low' && (
       <div className="pointer-events-none absolute inset-0 -z-[15] mix-blend-screen [html[data-theme=light]_&]:mix-blend-multiply">
         <Suspense fallback={null}>
           <LightRays
@@ -107,20 +113,22 @@ export default function Hero() {
             cursorShadow={false}
             clickPulse
             lightMode={theme === 'light'}
+            maxDevicePixelRatio={q === 'high' ? 1.5 : 1}
             className="absolute inset-0"
           />
         </Suspense>
       </div>
+      )}
 
       {/* Readability veil on the text side and a soft fade into the next section */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--bg)_8%,color-mix(in_oklab,var(--bg)_55%,transparent)_42%,transparent_70%)] max-md:bg-[linear-gradient(to_bottom,transparent_0%,var(--bg)_62%)]" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-[var(--bg)]" />
 
       {/* Phone: the badge hangs above the text */}
-      {!desktop && <div className="relative h-[58dvh] w-full">{badge}</div>}
+      {!desktop && <div className="relative h-[58dvh] w-full md:h-[54dvh]">{badge}</div>}
 
-      <div className="relative z-10 mx-auto flex max-w-[1400px] flex-col px-5 pb-28 md:min-h-[100dvh] md:justify-center md:px-10 md:pb-10 md:pt-24">
-        <div className="md:max-w-[56%]">
+      <div className="relative z-10 mx-auto flex max-w-[1400px] flex-col px-5 pb-28 md:px-10 lg:min-h-[100dvh] lg:justify-center lg:pb-10 lg:pt-24">
+        <div className="lg:max-w-[56%]">
           <motion.p {...fade(0.1)} className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-line-strong bg-bg/60 px-3.5 py-1.5 text-[13px] backdrop-blur">
             <span className="font-mono font-semibold text-accent">AIR 3</span>
             <ShinyText text="HacXLerate 2026, out of 800+ teams" color={theme === 'dark' ? '#9a9ca3' : '#55585f'} shineColor={theme === 'dark' ? '#ffffff' : '#141518'} speed={3} />
