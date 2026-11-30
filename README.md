@@ -34,4 +34,4 @@ npm run build    # production build into dist/
 
 ## Stack
 
-React 19, TypeScript, Vite, React Router, Tailwind CSS v4, Motion, Three.js, Lenis smooth scroll, Phosphor icons, Simple Icons, and React Bits components (Lanyard, Topography, TextPressure, RotatingText, ShinyText, SpotlightCard, TiltedCard, GlareHover, Magnet, ClickSpark). The hero map is Lucknow's real road network, exported from [Terralyt Lucknow](https://terralyt.onrender.com)'s Overture Maps data.
+React 19, TypeScript, Vite, React Router, Tailwind CSS v4, Motion, Three.js, Lenis smooth scroll, Phosphor icons, Simple Icons, and React Bits components (Lanyard, Topography, TextPressure, RotatingText, ShinyText, SpotlightCard, TiltedCard, GlareHover, Magnet, ClickSpark). The hero map is Lucknow's real road network, exported from [Lucknow Lens](https://lucknowlens.in)'s Overture Maps data.
