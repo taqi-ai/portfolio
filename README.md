@@ -1,8 +1,15 @@
-# taqi-ai.vercel.app
+# Portfolio: taqi-ai.vercel.app
 
-Portfolio of **Mohd Taqi Abbas Haideri**: AI/ML and full-stack developer, B.Tech CSE (AI and ML) at Chandigarh University, National 3rd at HacXLerate 2026.
+Personal portfolio of **Mohd Taqi Abbas Haideri**, AI/ML and full-stack developer (B.Tech CSE, AI and ML, Chandigarh University). National 3rd at HacXLerate 2026.
 
-Live: https://taqi-ai.vercel.app
+**Live: [taqi-ai.vercel.app](https://taqi-ai.vercel.app)**
+
+## Highlights
+
+- **Five tabbed pages** (Home, Journey, Work, Stack, About) driven by a single typed content file, so updating the site means editing data, not components.
+- **3D ID badge** on a physics lanyard in the hero (Three.js), with five colour themes.
+- **Real data in the visuals:** the hero map is Lucknow's real road network, exported from the Overture Maps data of [Lucknow Lens](https://github.com/taqi-ai/Lucknow-LENS).
+- **Fast:** Vite build in about a second, WebP images, Vercel preview URLs for every branch.
 
 ## Edit the content
 
